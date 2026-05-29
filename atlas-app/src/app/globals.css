@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/* ─── Design tokens ────────────────────────────────────────────────────────── */
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;      /* slate-900 */
+  --muted:      #64748b;      /* slate-500 */
+  --border:     #e2e8f0;      /* slate-200 */
+  --surface:    #f8fafc;      /* slate-50  */
+
+  /* Brand: indigo-600 and its light / dark steps */
+  --brand:      #4f46e5;
+  --brand-hover:#4338ca;
+  --brand-light:#eef2ff;      /* indigo-50 */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #f1f5f9;
+    --border:     #1e293b;
+    --surface:    #0f172a;
+  }
+}
+
+/* ─── Base ─────────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  /* Use the Geist variable loaded in layout.tsx, with safe fallbacks */
+  font-family: var(--font-geist-sans, ui-sans-serif, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+}
+
+/* ─── Typography scale ─────────────────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ─── Interactive baseline ─────────────────────────────────────────────────── */
+button, [role="button"] {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Visible focus ring for keyboard navigation */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+/* Remove default focus ring when using mouse */
+:focus:not(:focus-visible) {
+  outline: none;
+}

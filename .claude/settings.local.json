@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\weeks\\\\OneDrive\\\\Documents\\\\Atlas\\\\atlas-app\" -Recurse -Name | Where-Object { $_ -notmatch \"node_modules\" } | Sort-Object)",
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\weeks\\\\OneDrive\\\\Documents\\\\Atlas\\\\atlas-app\\\\src\\\\lib\")",
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\weeks\\\\OneDrive\\\\Documents\\\\Atlas\\\\atlas-app\\\\src\\\\types\")"
+    ]
+  }
+}

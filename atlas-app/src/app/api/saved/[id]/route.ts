@@ -1,0 +1,23 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { db } from '@/lib/db'
+
+// DELETE /api/saved/:id
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const session = await getServerSession(authOptions)
+  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  const { id } = await params
+
+  const item = await db.savedItem.findUnique({ where: { id }, select: { userId: true } })
+  if (!item) return NextResponse.json({ error: 'Not found.' }, { status: 404 })
+  if (item.userId !== session.user.id)
+    return NextResponse.json({ error: 'Forbidden.' }, { status: 403 })
+
+  await db.savedItem.delete({ where: { id } })
+  return NextResponse.json({ ok: true })
+}

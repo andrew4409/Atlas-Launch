@@ -1,0 +1,723 @@
+// Atlas AI — Prisma Schema
+// Source of truth for all database models and TypeScript types.
+// After any change here, run: npm run db:migrate
+//
+// Prisma 7 note: types are generated into src/generated/prisma/
+// Import with: import { PrismaClient, type User } from '@/generated/prisma'
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────
+
+enum TravelStyle {
+  luxury
+  budget
+  adventure
+  relaxed
+  balanced
+}
+
+enum PacingPreference {
+  packed
+  mixed
+  very_relaxed
+  flexible
+}
+
+enum BudgetRange {
+  low
+  mid
+  mid_high
+  luxury
+  very_flexible
+}
+
+enum GroupType {
+  solo
+  couple
+  small_group
+  family_small
+  family_large
+}
+
+enum RiskTolerance {
+  very_safe
+  moderately_safe
+  adventurous
+  thrill_seeker
+}
+
+enum AccommodationPref {
+  hostels
+  budget_hotel
+  mid_hotel
+  boutique
+  luxury
+  airbnb
+  vary_by_trip
+}
+
+enum TransportationTolerance {
+  prefers_direct
+  flexible
+  adventurous_local
+}
+
+enum SocialLevel {
+  introvert
+  ambivert
+  extrovert
+  very_social
+}
+
+enum PrivacyLevel {
+  public
+  friends_only
+  private
+}
+
+enum SubscriptionTier {
+  free
+  premium
+  pro
+}
+
+enum PartyComposition {
+  solo
+  couple
+  small_group_2_3
+  friend_group_4plus
+  family_young_kids
+  family_older_kids
+  family_mixed
+  multi_generation
+}
+
+enum TripType {
+  same_day
+  weekend
+  week
+  multi_week
+  open_ended
+}
+
+enum TripGoal {
+  discover
+  rest
+  adventure
+  culture
+  food
+  business
+  wellness
+  family
+  romance
+  mixed
+}
+
+enum VersionReason {
+  initial_generation
+  user_feedback
+  user_edit
+}
+
+enum PoiCategory {
+  attraction
+  dining
+  accommodation
+  transport
+  adventure
+  cultural
+  wellness
+  shopping
+  nightlife
+  family
+  outdoor
+  services
+}
+
+enum PostType {
+  tip
+  warning
+  review
+  photo
+  general
+  hidden_gem
+  scam_alert
+}
+
+enum ConnectionStatus {
+  pending
+  accepted
+  declined
+  blocked
+}
+
+// ─────────────────────────────────────────────
+// USER
+// Source: system/data-models/USER.md
+// ─────────────────────────────────────────────
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  username  String   @unique
+  passwordHash String @map("password_hash")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Profile
+  firstName       String?  @map("first_name")
+  lastName        String?  @map("last_name")
+  bio             String?
+  profilePhotoUrl String?  @map("profile_photo_url")
+  dateOfBirth     DateTime? @map("date_of_birth")
+
+  // Travel Identity (core persona)
+  travelStyle             TravelStyle?            @map("travel_style")
+  pacingPreference        PacingPreference?       @map("pacing_preference")
+  budgetRange             BudgetRange?            @map("budget_range")
+  groupType               GroupType?              @map("group_type")
+  interests               String[]                @default([])
+  riskTolerance           RiskTolerance?          @map("risk_tolerance")
+  accommodationPreference AccommodationPref?      @map("accommodation_preference")
+  transportationTolerance TransportationTolerance? @map("transportation_tolerance")
+  socialLevel             SocialLevel?            @map("social_level")
+  detectedPersonaType     String?                 @map("detected_persona_type")
+  personaConfidence       Float?                  @map("persona_confidence")
+
+  // identity_vector omitted until Phase 2 (requires pgvector extension)
+
+  // Preferences
+  accessibilityNeeds     String[]  @default([]) @map("accessibility_needs")
+  dietaryRestrictions    String[]  @default([]) @map("dietary_restrictions")
+  languagesSpoken        String[]  @default([]) @map("languages_spoken")
+  preferredClimate       String?   @map("preferred_climate")
+  maxTravelTimePerDay    Int?      @map("max_travel_time_per_day")
+  currencyPreference     String    @default("USD") @map("currency_preference")
+  timezoneHome           String?   @map("timezone_home")
+
+  // Behavioral tracking (auto-updated after trip completion)
+  totalTripsPlanned           Int    @default(0)  @map("total_trips_planned")
+  totalTripsCompleted         Int    @default(0)  @map("total_trips_completed")
+  averageTripDurationDays     Float? @map("average_trip_duration_days")
+  averageTripBudget           Float? @map("average_trip_budget")
+  averageSatisfactionRating   Float? @map("average_satisfaction_rating")
+
+  // Community
+  communityKarmaScore Int     @default(0)   @map("community_karma_score")
+  totalPostsCreated   Int     @default(0)   @map("total_posts_created")
+  totalReviewsWritten Int     @default(0)   @map("total_reviews_written")
+  totalTipsShared     Int     @default(0)   @map("total_tips_shared")
+  isVerifiedTraveler  Boolean @default(false) @map("is_verified_traveler")
+
+  // Account settings
+  privacyLevel                 PrivacyLevel @default(public)  @map("privacy_level")
+  allowProfileInTravelerFeed   Boolean      @default(true)    @map("allow_profile_in_traveler_feed")
+  allowPostsInCommunity        Boolean      @default(true)    @map("allow_posts_in_community")
+  allowSimilarityMatching      Boolean      @default(true)    @map("allow_similarity_matching")
+  pushNotificationsEnabled     Boolean      @default(true)    @map("push_notifications_enabled")
+  emailOnRecommendations       Boolean      @default(true)    @map("email_on_recommendations")
+
+  // Subscription
+  subscriptionTier      SubscriptionTier @default(free) @map("subscription_tier")
+  subscriptionStartDate DateTime?        @map("subscription_start_date")
+  subscriptionEndDate   DateTime?        @map("subscription_end_date")
+
+  // Onboarding state
+  onboardingComplete Boolean @default(false) @map("onboarding_complete")
+
+  // Relations
+  itineraries           Itinerary[]
+  communityPosts        CommunityPost[]
+  poiReviews            PoiReview[]
+  savedItems            SavedItem[]
+  sentConnections       Connection[]    @relation("ConnectionRequester")
+  receivedConnections   Connection[]    @relation("ConnectionRecipient")
+
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────
+// CITY + POI
+// Source: system/data-models/CITY.md
+// ─────────────────────────────────────────────
+
+model City {
+  id            String    @id @default(uuid())
+  name          String
+  country       String
+  region        String?
+  coordinatesLat Float?   @map("coordinates_lat")
+  coordinatesLng Float?   @map("coordinates_lng")
+  timezone      String?
+  currencyCode  String?   @map("currency_code")
+  languagePrimary String? @map("language_primary")
+
+  description   String?
+  bestForTags   String[]  @default([]) @map("best_for_tags")
+
+  // Budget benchmarks (USD/day)
+  budgetDailyLow  Float?  @map("budget_daily_low")
+  budgetDailyMid  Float?  @map("budget_daily_mid")
+  budgetDailyHigh Float?  @map("budget_daily_high")
+
+  generalSafetyNotes   String? @map("general_safety_notes")
+  transportationNotes  String? @map("transportation_notes")
+
+  peakSeasonMonths     Int[]   @default([]) @map("peak_season_months")
+  shoulderSeasonMonths Int[]   @default([]) @map("shoulder_season_months")
+  rainySeasonMonths    Int[]   @default([]) @map("rainy_season_months")
+
+  isActive  Boolean  @default(true)  @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt      @map("updated_at")
+
+  // Relations
+  neighborhoods Neighborhood[]
+  pois          Poi[]
+  itineraries   Itinerary[]
+
+  @@unique([name, country])
+  @@map("cities")
+}
+
+model Neighborhood {
+  id          String  @id @default(uuid())
+  cityId      String  @map("city_id")
+  name        String
+  description String?
+
+  bestForTags  String[]  @default([]) @map("best_for_tags")
+  avoidIfTags  String[]  @default([]) @map("avoid_if_tags")
+  safetyLevel  String?   @map("safety_level")
+  transportAccess String? @map("transport_access")
+  vibeNotes    String?   @map("vibe_notes")
+
+  coordinatesLat Float? @map("coordinates_lat")
+  coordinatesLng Float? @map("coordinates_lng")
+
+  isActive  Boolean  @default(true)  @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  city City    @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  pois Poi[]
+
+  @@unique([cityId, name])
+  @@map("neighborhoods")
+}
+
+model Poi {
+  id              String      @id @default(uuid())
+  cityId          String      @map("city_id")
+  neighborhoodId  String?     @map("neighborhood_id")
+
+  name        String
+  category    PoiCategory
+  type        String?
+  description String?
+
+  address        String?
+  coordinatesLat Float?  @map("coordinates_lat")
+  coordinatesLng Float?  @map("coordinates_lng")
+
+  typicalDurationMinutes Int?    @map("typical_duration_minutes")
+  openingHours           Json?   @map("opening_hours")
+  bookingRequired        Boolean @default(false) @map("booking_required")
+  bookingUrl             String? @map("booking_url")
+
+  costEstimateUsd Float?  @map("cost_estimate_usd")
+  costNotes       String? @map("cost_notes")
+
+  communityRating      Float?  @map("community_rating")
+  communityReviewsCount Int    @default(0) @map("community_reviews_count")
+
+  bestForTags  String[]  @default([]) @map("best_for_tags")
+  avoidIfTags  String[]  @default([]) @map("avoid_if_tags")
+
+  isTouristTrap      Boolean @default(false) @map("is_tourist_trap")
+  isLocalGem         Boolean @default(false) @map("is_local_gem")
+  isWeatherDependent Boolean @default(false) @map("is_weather_dependent")
+  indoorBackupPoiId  String? @map("indoor_backup_poi_id")
+
+  accessibilityNotes  String?  @map("accessibility_notes")
+  wheelchairAccessible Boolean? @map("wheelchair_accessible")
+  familyRestrooms     Boolean? @map("family_restrooms")
+
+  bestMonths   Int[]  @default([]) @map("best_months")
+  crowdLevels  Json?  @map("crowd_levels")
+
+  safetyNotes    String?   @map("safety_notes")
+  insiderTips    String?   @map("insider_tips")
+  recentChanges  String?   @map("recent_changes")
+  activeAlert    String?   @map("active_alert")
+  alertExpiresAt DateTime? @map("alert_expires_at")
+
+  isActive      Boolean   @default(true)  @map("is_active")
+  lastVerifiedAt DateTime? @map("last_verified_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt      @map("updated_at")
+
+  city          City          @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  neighborhood  Neighborhood? @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull)
+  activities    ItineraryActivity[]
+  reviews       PoiReview[]
+
+  @@index([cityId])
+  @@index([neighborhoodId])
+  @@index([isActive])
+  @@map("pois")
+}
+
+// ─────────────────────────────────────────────
+// ITINERARY (versioned trip plans)
+// Source: system/data-models/ITINERARY.md
+// Source: system/agents/ITINERARY_PLANNER.md
+//
+// Every change creates a NEW row (new version).
+// root_itinerary_id ties all versions of one trip together.
+// See docs/DECISIONS.md — Decision 2.
+// ─────────────────────────────────────────────
+
+model Itinerary {
+  id     String @id @default(uuid())
+  userId String @map("user_id")
+  cityId String? @map("city_id")
+
+  // Versioning
+  // rootItineraryId: null = this IS the root; set on every child version to find the chain head
+  rootItineraryId String?       @map("root_itinerary_id")
+  version         Int           @default(1)
+  parentVersionId String?       @map("parent_version_id")
+  versionReason   VersionReason @default(initial_generation) @map("version_reason")
+
+  // Status
+  isCompleted Boolean @default(false) @map("is_completed")
+  isActive    Boolean @default(false) @map("is_active")
+  isArchived  Boolean @default(false) @map("is_archived")
+
+  // Destination
+  destinationName    String  @map("destination_name")
+  destinationRegion  String? @map("destination_region")
+  destinationCountry String  @map("destination_country")
+  destinationLat     Float?  @map("destination_lat")
+  destinationLng     Float?  @map("destination_lng")
+
+  // Dates
+  startDate   DateTime @map("start_date")
+  endDate     DateTime @map("end_date")
+  tripType    TripType? @map("trip_type")
+  primaryGoal TripGoal? @map("primary_goal")
+  secondaryGoals String[] @default([]) @map("secondary_goals")
+
+  // Party
+  partySize        Int              @default(1) @map("party_size")
+  partyComposition PartyComposition? @map("party_composition")
+  specialContext   String?          @map("special_context")
+
+  // Budget
+  budgetTotal        Float?  @map("budget_total")
+  budgetDaily        Float?  @map("budget_daily")
+  budgetAccommodation Float? @map("budget_accommodation")
+  budgetFood         Float?  @map("budget_food")
+  budgetActivities   Float?  @map("budget_activities")
+  budgetTransport    Float?  @map("budget_transport")
+  budgetOther        Float?  @map("budget_other")
+  constraints        String[] @default([])
+
+  // Persona snapshot at generation time (locked per version)
+  personaTypeSnapshot       String?          @map("persona_type_snapshot")
+  personaConfidenceSnapshot Float?           @map("persona_confidence_snapshot")
+  travelStyleSnapshot       TravelStyle?     @map("travel_style_snapshot")
+  pacingPreferenceSnapshot  PacingPreference? @map("pacing_preference_snapshot")
+  budgetRangeSnapshot       BudgetRange?     @map("budget_range_snapshot")
+  interestsSnapshot         String[]         @default([]) @map("interests_snapshot")
+
+  // Budget summary
+  budgetEstimatedTotal    Float? @map("budget_estimated_total")
+  budgetEstimatedDailyAvg Float? @map("budget_estimated_daily_avg")
+  budgetActualTotal       Float? @map("budget_actual_total")
+  budgetActualDailyAvg    Float? @map("budget_actual_daily_avg")
+
+  // Sharing
+  isShareable Boolean @default(false) @map("is_shareable")
+  shareToken  String? @unique @map("share_token")
+
+  // Post-trip feedback
+  overallSatisfaction     Float?    @map("overall_satisfaction")
+  wouldFollowAgain        Boolean?  @map("would_follow_again")
+  whatWentWell            String?   @map("what_went_well")
+  whatCouldImprove        String?   @map("what_could_improve")
+  feedbackTimestamp       DateTime? @map("feedback_timestamp")
+  activitiesCompletedCount Int?     @map("activities_completed_count")
+  userPostedExperience    Boolean   @default(false) @map("user_posted_experience")
+
+  // Public trip experience report (Yelp-style knowledge layer)
+  // A completed trip can be published so future travelers planning the same
+  // destination can see real itineraries, ratings, and traveler notes.
+  isPublicReport      Boolean   @default(false) @map("is_public_report")
+  reportTitle         String?   @map("report_title")
+  reportSummary       String?   @map("report_summary")
+  reportPublishedAt   DateTime? @map("report_published_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt      @map("updated_at")
+
+  // Self-referential versioning (parent = previous version, enables simple rollback)
+  parentVersion  Itinerary?  @relation("ItineraryVersions", fields: [parentVersionId], references: [id], onDelete: SetNull)
+  childVersions  Itinerary[] @relation("ItineraryVersions")
+
+  // Standard relations
+  user           User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city           City?                     @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  days           ItineraryDay[]
+  activities     ItineraryActivity[]
+  accommodations ItineraryAccommodation[]
+
+  @@index([userId])
+  @@index([cityId])
+  @@index([rootItineraryId])
+  @@index([parentVersionId])
+  @@index([userId, isArchived])       // dashboard query: user's non-archived trips
+  @@index([cityId, isPublicReport])   // city reports feed
+  @@index([versionReason, userId, createdAt]) // rate-limit counter query
+  @@map("itineraries")
+}
+
+model ItineraryDay {
+  id           String    @id @default(uuid())
+  itineraryId  String    @map("itinerary_id")
+  dayNumber    Int       @map("day_number")
+  date         DateTime
+  theme        String?
+
+  weatherForecast       String?  @map("weather_forecast")
+  sunriseTime           String?  @map("sunrise_time")
+  sunsetTime            String?  @map("sunset_time")
+  localEvents           String[] @default([]) @map("local_events")
+  crowdLevelPrediction  String?  @map("crowd_level_prediction")
+  safetyNotes           String?  @map("safety_notes")
+  dailyNotes            String?  @map("daily_notes")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  itinerary  Itinerary           @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+  activities ItineraryActivity[]
+
+  @@unique([itineraryId, dayNumber])
+  @@index([itineraryId])
+  @@map("itinerary_days")
+}
+
+model ItineraryActivity {
+  id          String  @id @default(uuid())
+  itineraryId String  @map("itinerary_id")
+  dayId       String  @map("day_id")
+  poiId       String? @map("poi_id")
+
+  sequenceOrder Int @default(0) @map("sequence_order")
+
+  timeSlot         String?     @map("time_slot")
+  startTime        String?     @map("start_time")
+  durationMinutes  Int?        @map("duration_minutes")
+
+  name     String
+  category PoiCategory?
+  type     String?
+
+  locationName   String?  @map("location_name")
+  locationAddress String? @map("location_address")
+  locationLat    Float?   @map("location_lat")
+  locationLng    Float?   @map("location_lng")
+  neighborhood   String?
+
+  isFlexible Boolean @default(true)  @map("is_flexible")
+  isBooked   Boolean @default(false) @map("is_booked")
+  bookingUrl String? @map("booking_url")
+  bookingId  String? @map("booking_id")
+
+  rationale            String?
+  relevanceScore       Float?   @map("relevance_score")
+  communityRating      Float?   @map("community_rating")
+  communityReviewsCount Int     @default(0) @map("community_reviews_count")
+  bestForTags          String[] @default([]) @map("best_for_tags")
+
+  costEstimate                    Float?  @map("cost_estimate")
+  travelTimeFromPreviousMinutes   Int?    @map("travel_time_from_previous_minutes")
+  accessibilityNotes              String? @map("accessibility_notes")
+  isWeatherDependent              Boolean @default(false) @map("is_weather_dependent")
+
+  postedWarnings String[]  @default([]) @map("posted_warnings")
+  isTouristTrap  Boolean   @default(false) @map("is_tourist_trap")
+  isLocalGem     Boolean   @default(false) @map("is_local_gem")
+
+  userRating    Float?   @map("user_rating")
+  userNotes     String?  @map("user_notes")
+  didUserDoThis Boolean? @map("did_user_do_this")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  itinerary Itinerary    @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+  day       ItineraryDay @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  poi       Poi?         @relation(fields: [poiId], references: [id], onDelete: SetNull)
+
+  @@index([itineraryId])
+  @@index([dayId])
+  @@index([poiId])
+  @@map("itinerary_activities")
+}
+
+model ItineraryAccommodation {
+  id          String @id @default(uuid())
+  itineraryId String @map("itinerary_id")
+
+  name        String
+  type        String?
+  checkInDate DateTime @map("check_in_date")
+  checkOutDate DateTime @map("check_out_date")
+
+  address      String?
+  neighborhood String?
+  coordinatesLat Float? @map("coordinates_lat")
+  coordinatesLng Float? @map("coordinates_lng")
+
+  costPerNight     Float?  @map("cost_per_night")
+  totalCost        Float?  @map("total_cost")
+  communityRating  Float?  @map("community_rating")
+  bestForTags      String[] @default([]) @map("best_for_tags")
+  bookingUrl       String?  @map("booking_url")
+  isBooked         Boolean  @default(false) @map("is_booked")
+  userRating       Float?   @map("user_rating")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  itinerary Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+
+  @@index([itineraryId])
+  @@map("itinerary_accommodations")
+}
+
+// ─────────────────────────────────────────────
+// COMMUNITY
+// Source: system/modules/COMMUNITY_TRUST_PLATFORM.md
+// ─────────────────────────────────────────────
+
+model CommunityPost {
+  id   String @id @default(uuid())
+  userId String @map("user_id")
+
+  cityId       String?  @map("city_id")
+  poiId        String?  @map("poi_id")
+  itineraryId  String?  @map("itinerary_id")
+
+  postType  PostType @default(general) @map("post_type")
+  content   String
+  mediaUrls String[] @default([]) @map("media_urls")
+  tags      String[] @default([])
+
+  isAnonymous         Boolean @default(false) @map("is_anonymous")
+  trustWeight         Float   @default(1.0)   @map("trust_weight")
+  authorKarmaAtPost   Int?    @map("author_karma_at_post")
+  upvotes             Int     @default(0)
+  helpfulMarks        Int     @default(0)     @map("helpful_marks")
+
+  isModerated Boolean   @default(false) @map("is_moderated")
+  isVisible   Boolean   @default(false) @map("is_visible")
+  moderatedAt DateTime? @map("moderated_at")
+  expiresAt   DateTime? @map("expires_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt      @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([cityId])
+  @@index([poiId])
+  @@index([isVisible, cityId])   // posts feed: visible posts for a city
+  @@index([isVisible, createdAt]) // posts feed: recent visible posts
+  @@map("community_posts")
+}
+
+model PoiReview {
+  id          String @id @default(uuid())
+  poiId       String @map("poi_id")
+  userId      String @map("user_id")
+  itineraryId String? @map("itinerary_id")
+
+  rating       Float
+  content      String?
+  bestForTags  String[]          @default([]) @map("best_for_tags")
+  visitedAt    DateTime?         @map("visited_at")
+  partyContext PartyComposition? @map("party_context")
+
+  isVisible   Boolean   @default(false) @map("is_visible")
+  moderatedAt DateTime? @map("moderated_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  poi  Poi  @relation(fields: [poiId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([poiId, userId, itineraryId])
+  @@index([poiId, isVisible])  // review feed for a POI (most common query)
+  @@index([userId])
+  @@map("poi_reviews")
+}
+
+// ─────────────────────────────────────────────
+// CONNECTIONS (Phase 2+ matching activates;
+// schema present from Phase 1 so data layer is ready)
+// ─────────────────────────────────────────────
+
+model Connection {
+  id          String           @id @default(uuid())
+  requesterId String           @map("requester_id")
+  recipientId String           @map("recipient_id")
+  status      ConnectionStatus @default(pending)
+
+  matchScore          Float?    @map("match_score")
+  matchReason         String?   @map("match_reason")
+  matchedDestination  String?   @map("matched_destination")
+  matchSource         String?   @map("match_source")
+
+  initiatedAt       DateTime  @default(now()) @map("initiated_at")
+  acceptedAt        DateTime? @map("accepted_at")
+  lastInteractionAt DateTime? @map("last_interaction_at")
+  messageCount      Int       @default(0) @map("message_count")
+
+  requester User @relation("ConnectionRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  recipient User @relation("ConnectionRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, recipientId])
+  @@index([requesterId])
+  @@index([recipientId])
+  @@map("connections")
+}
+
+// ─────────────────────────────────────────────
+// SAVED ITEMS
+// ─────────────────────────────────────────────
+
+model SavedItem {
+  id       String @id @default(uuid())
+  userId   String @map("user_id")
+  itemType String @map("item_type")
+  itemId   String @map("item_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemType, itemId])
+  @@index([userId, itemType])  // saved page: filter by type for a user
+  @@map("saved_items")
+}

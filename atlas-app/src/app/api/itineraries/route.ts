@@ -165,7 +165,7 @@ export async function GET(req: NextRequest) {
       version,
       created_at
     FROM itineraries
-    WHERE user_id = ${session.user.id}::uuid
+    WHERE user_id::text = ${session.user.id}
       AND is_archived = false
     ORDER BY COALESCE(root_itinerary_id, id), version DESC, created_at DESC
   `

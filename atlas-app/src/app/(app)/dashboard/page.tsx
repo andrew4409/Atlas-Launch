@@ -37,7 +37,7 @@ export default async function DashboardPage() {
       is_completed,
       version
     FROM itineraries
-    WHERE user_id = ${session.user.id}::uuid
+    WHERE user_id::text = ${session.user.id}
       AND is_archived = false
     ORDER BY COALESCE(root_itinerary_id, id), version DESC, created_at DESC
   `
